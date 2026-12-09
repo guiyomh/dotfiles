@@ -36,15 +36,6 @@ source "$HOME/.cargo/env.fish"
 set -x GPG_TTY (tty)
 # end GPG#
 
-# neofetch
-# keep this at the end of the file
-# neofetch
-# end neofetch
-
-# Added by OrbStack: command-line tools and integration
-# This won't be added again if you remove it.
-source ~/.orbstack/shell/init2.fish 2>/dev/null || :
-
 # Added by Antigravity
 fish_add_path /Users/guillaume/.antigravity/antigravity/bin
 status --is-interactive; and rbenv init - fish | source

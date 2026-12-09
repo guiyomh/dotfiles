@@ -12,22 +12,27 @@ its expected location (`~/.config/*` and `~/.gitconfig`).
 | `.config/fish/`            | Fish      | Shell config, completions, functions, `fisher` plugins             |
 | `.config/nvim/`            | Neovim    | [LazyVim](https://www.lazyvim.org/)-based setup                    |
 | `.config/ghostty/`         | Ghostty   | Primary terminal (font, opacity/blur, keybinds)                    |
-| `.config/kitty/`           | Kitty     | Secondary terminal (cyberdream transparent theme)                  |
 | `.config/starship.toml`    | Starship  | Prompt                                                             |
 | `.gitconfig`               | Git       | Global git config (SSH signing, aliases, URL rewrites)             |
 | `.gitconfig-perso`         | Git       | Personal identity, included for repos under `~/workspace/perso/`   |
 
 ## Prerequisites
 
-Install [Homebrew](https://brew.sh/), then the tools used by these configs:
+Install [Homebrew](https://brew.sh/), set up your SSH key (see [Git signing](#git-signing):
+the `ornikar/devfactory` tap is cloned over SSH), then install everything from the
+`Brewfile`:
 
 ```sh
-brew install fish starship neovim eza fzf fnm zoxide
-brew install --cask ghostty kitty
+brew bundle --file="$HOME/workspace/perso/dotfiles/Brewfile"
 ```
 
-Optional, referenced by the Fish config when present: `rbenv`, `rustup`, `pnpm`,
-[OrbStack](https://orbstack.dev/).
+Not covered by the Brewfile:
+
+- Rust: install with [rustup](https://rustup.rs); Fish sources `~/.cargo/env.fish`.
+- Node: the `npm` entries need a Node version first (`fnm install --lts`), so re-run
+  `brew bundle` afterwards.
+- [Kiri](https://runkiri.com/) (container runtime): run `kiri setup` once; it adds
+  `conf.d/kiri.fish`, which provides `docker` on the `PATH`.
 
 Set Fish as the default shell:
 
@@ -55,7 +60,6 @@ mkdir -p ~/.config
 ln -sfn "$DOTFILES/.config/fish"          ~/.config/fish
 ln -sfn "$DOTFILES/.config/nvim"          ~/.config/nvim
 ln -sfn "$DOTFILES/.config/ghostty"       ~/.config/ghostty
-ln -sfn "$DOTFILES/.config/kitty"         ~/.config/kitty
 ln -sf  "$DOTFILES/.config/starship.toml" ~/.config/starship.toml
 ln -sf  "$DOTFILES/.gitconfig"            ~/.gitconfig
 ln -sf  "$DOTFILES/.gitconfig-perso"      ~/.gitconfig-perso
