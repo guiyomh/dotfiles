@@ -23,7 +23,7 @@ its expected location (`~/.config/*` and `~/.gitconfig`).
 Install [Homebrew](https://brew.sh/), then the tools used by these configs:
 
 ```sh
-brew install fish starship neovim eza fzf fnm gnupg
+brew install fish starship neovim eza fzf fnm zoxide
 brew install --cask ghostty kitty
 ```
 
@@ -82,7 +82,8 @@ open a new shell and run:
 fisher update
 ```
 
-This installs `jethrokuan/z` (directory jumping) and `patrickf1/fzf.fish`.
+This installs `patrickf1/fzf.fish`. Directory jumping (`z`, `zi`) comes from
+[zoxide](https://github.com/ajeetdsouza/zoxide), initialised in `config.fish`.
 
 ### Neovim
 

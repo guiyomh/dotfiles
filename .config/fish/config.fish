@@ -52,3 +52,6 @@ status --is-interactive; and rbenv init - fish | source
 # tabtab source for packages
 # uninstall by removing these lines
 [ -f ~/.config/tabtab/fish/__tabtab.fish ]; and . ~/.config/tabtab/fish/__tabtab.fish; or true
+
+# zoxide — smarter cd; --cmd z keeps the familiar `z` / `zi` commands
+zoxide init fish --cmd z | source
