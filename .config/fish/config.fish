@@ -23,8 +23,8 @@ set -x ONK_PATH /Users/guillaume/workspace/ornikar/onk
 
 # pnpm
 set -gx PNPM_HOME "/Users/guillaume/Library/pnpm"
-if not string match -q -- "$PNPM_HOME/bin" $PATH
-  set -gx PATH "$PNPM_HOME/bin" $PATH
+if not string match -q -- "$PNPM_HOME" $PATH
+  set -gx PATH "$PNPM_HOME" $PATH
 end
 # pnpm end
 
@@ -48,3 +48,7 @@ source ~/.orbstack/shell/init2.fish 2>/dev/null || :
 # Added by Antigravity
 fish_add_path /Users/guillaume/.antigravity/antigravity/bin
 status --is-interactive; and rbenv init - fish | source
+
+# tabtab source for packages
+# uninstall by removing these lines
+[ -f ~/.config/tabtab/fish/__tabtab.fish ]; and . ~/.config/tabtab/fish/__tabtab.fish; or true

@@ -2,3 +2,4 @@
 .config/fish/completions/aicommitter.fish
 .DS_Store
 *.bak
+.config/fish/fish_variables
