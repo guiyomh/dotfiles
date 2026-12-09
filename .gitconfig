@@ -62,12 +62,17 @@
 [user]
 	email = guillaume.camus@ornikar.com
 	name = Guillaume CAMUS
-	signingkey = 7A01B58DDF9CC73C
+	signingkey = ~/.ssh/id_ed25519.pub
 [gpg]
-	program = /opt/homebrew/bin/gpg
+	format = ssh
+[gpg "ssh"]
+	allowedSignersFile = ~/.ssh/allowed_signers
 [init]
 	defaultBranch = main
 [commit]
 	gpgsign = true
 [url "git@github.com:"]
 	insteadOf = https://github.com/
+# Personal identity for everything under ~/workspace/perso/
+[includeIf "gitdir:~/workspace/perso/"]
+	path = ~/.gitconfig-perso

@@ -14,8 +14,8 @@ its expected location (`~/.config/*` and `~/.gitconfig`).
 | `.config/ghostty/`         | Ghostty   | Primary terminal (font, opacity/blur, keybinds)                    |
 | `.config/kitty/`           | Kitty     | Secondary terminal (cyberdream transparent theme)                  |
 | `.config/starship.toml`    | Starship  | Prompt                                                             |
-| `.config/yazi/`            | Yazi      | TUI file manager (placeholder)                                     |
-| `.gitconfig`               | Git       | Global git config (GPG signing, aliases, URL rewrites)             |
+| `.gitconfig`               | Git       | Global git config (SSH signing, aliases, URL rewrites)             |
+| `.gitconfig-perso`         | Git       | Personal identity, included for repos under `~/workspace/perso/`   |
 | `bin/`                     | Scripts   | Personal executables, symlinked onto `$PATH`                       |
 
 ## Prerequisites
@@ -63,9 +63,9 @@ ln -sfn "$DOTFILES/.config/fish"          ~/.config/fish
 ln -sfn "$DOTFILES/.config/nvim"          ~/.config/nvim
 ln -sfn "$DOTFILES/.config/ghostty"       ~/.config/ghostty
 ln -sfn "$DOTFILES/.config/kitty"         ~/.config/kitty
-ln -sfn "$DOTFILES/.config/yazi"          ~/.config/yazi
 ln -sf  "$DOTFILES/.config/starship.toml" ~/.config/starship.toml
 ln -sf  "$DOTFILES/.gitconfig"            ~/.gitconfig
+ln -sf  "$DOTFILES/.gitconfig-perso"      ~/.gitconfig-perso
 ```
 
 > `ln -sfn` replaces an existing symlinked directory cleanly instead of nesting the
@@ -111,14 +111,34 @@ is gitignored; create it locally for any private environment variables, e.g.:
 set -gx SOME_TOKEN "..."
 ```
 
+Don't use `set -Ux` for secrets: universal variables land in
+`.config/fish/fish_variables`, which is machine-specific and gitignored but easy to leak.
+
 ## Git signing
 
-`.gitconfig` enables GPG-signed commits. The global identity uses the work key; this
-repo overrides it locally with a personal key:
+Commits are signed with SSH (`gpg.format = ssh`) using `~/.ssh/id_ed25519.pub`; the same
+key is used for GitHub authentication. Nothing GPG-related needs migrating.
+
+- The global identity is the work email.
+- Repos under `~/workspace/perso/` pick up the personal email from `.gitconfig-perso`
+  through an `includeIf`, so no per-repo `git config --local` is needed.
+
+On a new machine, set up SSH **before** symlinking `.gitconfig` (it rewrites
+`https://github.com/` to SSH, so HTTPS clones fail without a key):
 
 ```sh
-git config --local user.email  "you@example.com"
-git config --local user.signingkey "<KEY_ID>"
+ssh-keygen -t ed25519 -C "you@example.com"
+gh ssh-key add ~/.ssh/id_ed25519.pub --type authentication --title "<machine>"
+gh ssh-key add ~/.ssh/id_ed25519.pub --type signing --title "<machine>"
 ```
 
-Make sure the corresponding GPG key exists in your keyring (`gpg --list-secret-keys`).
+To verify signatures locally (`git log --show-signature`), list the key for both emails
+in `~/.ssh/allowed_signers`:
+
+```sh
+k=$(cut -d' ' -f1,2 ~/.ssh/id_ed25519.pub)
+printf '%s %s\n' work@example.com "$k" personal@example.com "$k" > ~/.ssh/allowed_signers
+```
+
+`gh` may ask for extra scopes first:
+`gh auth refresh -s admin:public_key,admin:ssh_signing_key`.
