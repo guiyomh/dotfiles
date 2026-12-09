@@ -5,7 +5,6 @@
 # tap "dagger/tap"   # no formula installed from this tap
 # tap "ddev/ddev"   # no formula installed from this tap
 # tap "derailed/k9s"   # no formula installed from this tap
-tap "go-task/tap"
 # tap "mobile-dev-inc/tap"   # no formula installed from this tap
 tap "openclaw/tap"
 tap "ornikar/devfactory", "git@github.com:ornikar/homebrew-devfactory"
@@ -70,15 +69,13 @@ brew "k9s"               # installed (0.32.5) but missing from `brew bundle dump
 brew "devspace"
 brew "terraform"
 brew "go-task"
-cask "go-task/tap/go-task", trusted: true
 brew "supabase/tap/supabase", trusted: true
 cask "gcloud-cli"
 cask "kiri"              # container runtime (Docker images in a Linux VM), replaces OrbStack
 
 # --- Databases --------------------------------------------------------------
 brew "libpq", link: true # psql
-brew "mysql-client"
-brew "mysql-client@8.4"
+brew "mysql-client@8.4", link: true # mysql 8.4 LTS, keg-only so link it onto PATH
 brew "redis"
 brew "sqlfluff"
 
