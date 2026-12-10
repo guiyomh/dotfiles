@@ -107,22 +107,85 @@ key is used for GitHub authentication. Nothing GPG-related needs migrating.
 - Repos under `~/workspace/perso/` pick up the personal email from `.gitconfig-perso`
   through an `includeIf`, so no per-repo `git config --local` is needed.
 
-On a new machine, set up SSH **before** symlinking `.gitconfig` (it rewrites
-`https://github.com/` to SSH, so HTTPS clones fail without a key):
+### New machine: SSH key
 
-```sh
-ssh-keygen -t ed25519 -C "you@example.com"
-gh ssh-key add ~/.ssh/id_ed25519.pub --type authentication --title "<machine>"
-gh ssh-key add ~/.ssh/id_ed25519.pub --type signing --title "<machine>"
-```
+Set up SSH **before** symlinking `.gitconfig` (it rewrites `https://github.com/` to SSH,
+so HTTPS clones fail without a key).
 
-To verify signatures locally (`git log --show-signature`), list the key for both emails
-in `~/.ssh/allowed_signers`:
+Rules of thumb:
 
-```sh
-k=$(cut -d' ' -f1,2 ~/.ssh/id_ed25519.pub)
-printf '%s %s\n' work@example.com "$k" personal@example.com "$k" > ~/.ssh/allowed_signers
-```
+- **One key per machine.** Never copy the key from the old Mac: if a machine is lost,
+  only its key needs revoking.
+- **Always a passphrase.** The macOS keychain remembers it, so you type it once.
+- Keep the `~/.ssh/id_ed25519` name: `.gitconfig` points at it for signing.
 
-`gh` may ask for extra scopes first:
-`gh auth refresh -s admin:public_key,admin:ssh_signing_key`.
+1. Generate the key (`-a 100` hardens the passphrase against brute force if the file
+   leaks):
+
+   ```sh
+   ssh-keygen -t ed25519 -a 100 -C "<you>@<machine>" -f ~/.ssh/id_ed25519
+   ```
+
+2. Let the agent load it from the keychain. In `~/.ssh/config`:
+
+   ```
+   Host *
+     AddKeysToAgent yes
+     UseKeychain yes
+     IdentityFile ~/.ssh/id_ed25519
+   ```
+
+   Then store the passphrase:
+
+   ```sh
+   ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+   ```
+
+   `UseKeychain` only works with Apple's OpenSSH: check that `which ssh` is `/usr/bin/ssh`,
+   not a Homebrew build.
+
+3. Register the key on GitHub **twice**, once as an authentication key and once as a
+   signing key. On a fresh Mac nothing is installed yet, so do it by hand:
+
+   ```sh
+   pbcopy < ~/.ssh/id_ed25519.pub
+   ```
+
+   Then on <https://github.com/settings/ssh/new>:
+   - Title `<machine>`, Key type **Authentication Key**, paste, *Add SSH key*;
+   - open the page again: same title, Key type **Signing Key**, paste, *Add SSH key*.
+
+   Later, with `gh` installed, the same can be done with
+   `gh ssh-key add ~/.ssh/id_ed25519.pub --type authentication|signing --title "<machine>"`
+   (it may first need `gh auth refresh -s admin:public_key,admin:ssh_signing_key`).
+
+4. To verify signatures locally (`git log --show-signature`), list the key for both
+   emails in `~/.ssh/allowed_signers`:
+
+   ```sh
+   k=$(cut -d' ' -f1,2 ~/.ssh/id_ed25519.pub)
+   printf '%s %s\n' work@example.com "$k" personal@example.com "$k" > ~/.ssh/allowed_signers
+   ```
+
+5. Check it works:
+
+   ```sh
+   ssh -T git@github.com
+   ```
+
+   The first connection asks to trust GitHub's host key: compare the fingerprint with
+   the ones GitHub publishes in its docs ("GitHub's SSH key fingerprints") before
+   answering `yes`. You can now clone this repo over SSH and follow
+   [Installation](#installation). Once `.gitconfig` is linked, check signing in any repo:
+
+   ```sh
+   git commit --allow-empty -m "test signing" && git log --show-signature -1
+   ```
+
+6. Once the old machine is retired, delete its keys on
+   <https://github.com/settings/keys>.
+
+Stronger, non-exportable alternatives exist: a Secure Enclave key (Secretive or
+1Password, Touch ID on every use) or a FIDO2 key (`ed25519-sk` on a YubiKey). The
+Secure Enclave one is ECDSA P-256 served by an agent, so `user.signingkey` and the
+SSH `IdentityAgent` would need adapting.
