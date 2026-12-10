@@ -90,6 +90,7 @@ brew "openclaw/tap/gogcli", trusted: true
 # brew "scale-flow/tap/trello-cli", trusted: true
 cask "macfuse"
 cask "monitorcontrol"
+cask "raycast"           # launcher, replaces Spotlight
 
 # --- Go tools (need `go`) ---------------------------------------------------
 go "github.com/mrsombre/codingame-golang-merger/cmd/cgmerge"
